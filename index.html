@@ -1,248 +1,379 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🍲 Global Food Recommender</title>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-<style>
-body {
-    font-family: 'Roboto', sans-serif;
-    background: #fff0f5;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
-header {
-    background: linear-gradient(90deg, #ff7e5f, #feb47b);
-    color:white;
-    padding:20px;
-    text-align:center;
-    position: sticky;
-    top:0;
-    z-index:100;
-    box-shadow:0 3px 10px rgba(0,0,0,0.1);
-}
-header h1 { margin:0; font-size:2.2em; font-weight:bold; }
-header h3 { margin:5px 0 0 0; font-weight:400; font-size:1em; }
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>🍲 Food Recommender — Fun & Vibrant</title>
 
-.container { max-width:1400px; margin:auto; padding:20px; flex:1; }
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
 
-/* Search Section */
-.search-section { text-align:center; margin:30px 0; position:relative; }
-input[type="text"] {
-    width:65%;
-    padding:14px;
-    font-size:1em;
-    border:2px solid #ff7e5f;
-    border-radius:10px;
-    box-shadow:0 2px 5px rgba(0,0,0,0.1);
-    transition:0.3s;
-}
-input[type="text"]:focus {
-    outline:none;
-    border-color:#feb47b;
-    box-shadow:0 2px 10px rgba(254,180,123,0.4);
-}
-.autocomplete-suggestions {
-    position:absolute;
-    top:50px;
-    left:50%;
-    transform:translateX(-50%);
-    width:65%;
-    background:white;
-    border:1px solid #ccc;
-    border-radius:8px;
-    max-height:200px;
-    overflow-y:auto;
-    z-index:999;
-    box-shadow:0 4px 12px rgba(0,0,0,0.15);
-}
-.suggestion {
-    padding:10px;
-    cursor:pointer;
-    font-size:0.95em;
-}
-.suggestion:hover { background:#ff7e5f; color:white; }
+  <style>
+    :root{
+      --accent1:#ff6f61; --accent2:#ffb86b; --bg:#fffaf7; --muted:#666;
+      --card-radius:14px; --shadow: 0 18px 44px rgba(0,0,0,0.08);
+      font-family:"Nunito",system-ui,-apple-system,Segoe UI,Roboto,Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; background:linear-gradient(135deg,#fff9f5,#fffafc); color:#1f1f1f;
+      padding:22px; min-height:100vh; -webkit-font-smoothing:antialiased;
+    }
 
-button {
-    padding:14px 30px;
-    font-size:1em;
-    background-color:#ff7e5f;
-    color:white;
-    border:none;
-    border-radius:10px;
-    cursor:pointer;
-    margin-left:10px;
-    transition:0.3s;
-}
-button:hover { background-color:#feb47b; transform: scale(1.05); }
+    /* header */
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .brand{display:flex;gap:14px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(90deg,var(--accent1),var(--accent2));display:grid;place-items:center;color:#fff;font-size:22px;box-shadow:0 12px 30px rgba(255,111,97,0.12)}
+    h1{margin:0;font-size:1.2rem}
+    p.subtitle{margin:0;color:var(--muted);font-size:0.85rem}
 
-/* Sections */
-h2 { margin-top:40px; border-bottom:2px dashed #ff7e5f; padding-bottom:5px; color:#333; display:flex; align-items:center; gap:8px; }
-.results { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:20px; margin-top:20px; }
-.card { background: linear-gradient(135deg,#ffe0e0,#fff1f3);
-        border-radius:15px; box-shadow:0 8px 20px rgba(0,0,0,0.1);
-        transition: transform 0.2s, box-shadow 0.2s;
-        cursor:pointer; padding:20px; display:flex; flex-direction:column; justify-content:space-between; 
-        position:relative; }
-.card:hover { transform: translateY(-5px); box-shadow:0 14px 28px rgba(0,0,0,0.2); }
-.card-title { font-weight:bold; font-size:1.2em; margin-bottom:10px; color:#333; display:flex; align-items:center; gap:5px; }
-.card p { margin:5px 0; }
+    /* hero */
+    .hero{display:flex;gap:20px;background:rgba(255,255,255,0.8);padding:18px;border-radius:12px;box-shadow:var(--shadow);align-items:center}
+    .hero .left{flex:1}
+    .hero h2{margin:0;font-size:1.8rem}
+    .hero p{margin:8px 0;color:var(--muted)}
+    .hero .visual{width:300px;height:160px;border-radius:10px;overflow:hidden}
+    .hero .visual img{width:100%;height:100%;object-fit:cover}
 
-/* Modal */
-.modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.7); justify-content:center; align-items:center; z-index:1000; }
-.modal-content { background:white; padding:30px; border-radius:15px; max-width:700px; max-height:85%; overflow-y:auto; position: relative; animation: fadeIn 0.3s ease-in-out; }
-.close { position: absolute; top:10px; right:15px; font-size:1.8em; cursor:pointer; }
-ul { padding-left:20px; }
-ol { padding-left:20px; }
+    /* search */
+    .search-row{display:flex;gap:12px;margin-top:12px}
+    input#ingredientInput{flex:1;padding:12px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);font-weight:700}
+    .search-btn{padding:10px 14px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white;font-weight:800;cursor:pointer}
+    .controls{display:flex;gap:10px;align-items:center}
 
-/* Footer */
-footer { background:#333; color:white; text-align:center; padding:20px 0; margin-top:auto; }
-footer h3, footer p { margin:5px; }
+    /* suggestions */
+    .autocomplete-suggestions{position:absolute;background:rgba(255,255,255,0.95);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,0.08);overflow:auto;max-height:220px;width:calc(100% - 48px);z-index:1200}
+    .suggestion{padding:10px 12px;cursor:pointer;font-weight:700}
+    .suggestion:hover,.focused{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#fff}
 
-@keyframes fadeIn { from {opacity:0; transform: scale(0.95);} to {opacity:1; transform: scale(1);} }
-</style>
+    /* pills */
+    .pills{display:flex;gap:10px;overflow:auto;margin-top:12px}
+    .pill{padding:10px 14px;border-radius:999px;background:linear-gradient(90deg,#fff8f7,#fffdfb);border:1px solid rgba(255,111,97,0.06);font-weight:800;cursor:pointer}
+
+    /* sections */
+    .sections{margin-top:18px;display:grid;gap:26px}
+    .section-head{display:flex;align-items:center;gap:12px}
+    .results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+
+    /* card */
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,255,255,0.9));border-radius:12px;padding:12px;box-shadow:0 12px 30px rgba(0,0,0,0.06);cursor:pointer;display:flex;flex-direction:column;gap:10px;transition:transform .28s}
+    .card:hover{transform:translateY(-8px)}
+    
+    .card:hover .imgwrap img{transform:scale(1.06)}
+    .card-title{display:flex;justify-content:space-between;align-items:center}
+    .cuisine-badge{padding:6px 10px;border-radius:999px;background:linear-gradient(90deg,rgba(255,111,97,0.08),rgba(255,184,107,0.04));color:var(--accent1);font-weight:800}
+
+    .missing{color:var(--muted);font-weight:700}
+
+    /* modal */
+    .modal{display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(0,0,0,0.18),rgba(0,0,0,0.3));z-index:3000;padding:22px}
+    .modal.open{display:flex}
+    .modal-card{width:100%;max-width:900px;background:#fff;padding:18px;border-radius:12px;box-shadow:0 32px 80px rgba(0,0,0,0.6);max-height:88vh;overflow:auto}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .modal-body{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+    .watch-btn{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#fff;padding:10px 12px;border-radius:10px;border:none;font-weight:800;cursor:pointer;margin-top:8px}
+
+    footer{margin-top:22px;text-align:center;color:var(--muted);font-weight:700}
+
+    @media(max-width:900px){
+      .hero{flex-direction:column}
+      .modal-body{grid-template-columns:1fr}
+      .hero .visual{width:100%}
+      input#ingredientInput{min-width:120px}
+    }
+  </style>
 </head>
 <body>
-
-<header>
-    <h1>🍽️ Food Recommender</h1>
-    <h3>VIT Vellore Branch</h3>
-</header>
-
-<div class="container">
-    <div class="search-section">
-        <input type="text" id="ingredientInput" placeholder="Enter ingredients (English/Hindi)" oninput="showSuggestions(this.value)">
-        <div id="autocomplete-list" class="autocomplete-suggestions"></div>
-        <button onclick="searchRecipes()">Search 🔍</button>
+  <header>
+    <div class="brand">
+      <div class="logo"><i class="fas fa-bowl-food"></i></div>
+      <div>
+        <h1>Food Recommender</h1>
+        <p class="subtitle">ACM • VIT Vellore — Fun & Vibrant</p>
+      </div>
     </div>
 
-    <h2>✅ Exact Matches</h2>
-    <div class="results" id="exactResults"></div>
-
-    <h2>⚡ Close Matches</h2>
-    <div class="results" id="nearResults"></div>
-</div>
-
-<!-- Recipe Modal -->
-<div class="modal" id="recipeModal">
-    <div class="modal-content">
-        <span class="close" onclick="closeModal()">&times;</span>
-        <h2 id="modalTitle">🍛</h2>
-        <h3>🛒 Ingredients:</h3>
-        <ul id="modalIngredients"></ul>
-        <h3>👨‍🍳 Steps:</h3>
-        <ol id="modalSteps"></ol>
+    <div class="controls">
+      <label style="font-weight:700;margin-right:8px">Auto-open YouTube</label>
+      <input id="autoOpenToggle" type="checkbox" aria-label="Toggle auto open YouTube"/>
     </div>
-</div>
+  </header>
 
-<footer>
-    <h3>Code2Create</h3>
-    <p>ACM-VIT</p>
-</footer>
+  <section class="hero" aria-label="hero">
+    <div class="left">
+      <h2>Discover recipes from ingredients you already have — and watch tutorials 🎬</h2>
+      <p>Type ingredients (English/Hindi), pick suggestions, or tap cuisines. Click a dish to open recipe and a YouTube tutorial.</p>
 
-<script>
-// Fetch all ingredients for autocomplete
-let ingredientList = [];
-fetch("/ingredients")
-  .then(res=>res.json())
-  .then(data=>ingredientList = data.ingredients);
+      <div style="position:relative">
+        <div class="search-row">
+          <input id="ingredientInput" type="text" placeholder="e.g. tomato, rice, chili — press Search" oninput="showSuggestions(this.value)" aria-label="ingredient input" spellcheck="false"/>
+          <button class="search-btn" onclick="searchRecipes()"> <i class="fas fa-magnifying-glass"></i>&nbsp;Find Recipes</button>
+        </div>
+        <div id="autocomplete-list" class="autocomplete-suggestions" style="display:none"></div>
+      </div>
 
-// Show autocomplete suggestions
-function showSuggestions(value){
-    const list = document.getElementById("autocomplete-list");
-    list.innerHTML = "";
-    if(!value) return;
-    let parts = value.split(",");
-    let lastPart = parts[parts.length-1].trim().toLowerCase();
-    if(!lastPart) return;
-    const suggestions = ingredientList.filter(i => i.toLowerCase().startsWith(lastPart));
-    suggestions.forEach(s => {
-        const div = document.createElement("div");
-        div.className = "suggestion";
-        div.innerText = s;
-        div.onclick = () => {
-            parts[parts.length-1] = s;
-            document.getElementById("ingredientInput").value = parts.join(", ") + ", ";
-            list.innerHTML = "";
-            document.getElementById("ingredientInput").focus();
+      <div class="pills" aria-label="popular cuisines" id="pills">
+        <div class="pill" onclick="quickSearch('Indian')">Indian 🍛</div>
+        <div class="pill" onclick="quickSearch('Italian')">Italian 🍝</div>
+        <div class="pill" onclick="quickSearch('Mexican')">Mexican 🌮</div>
+        <div class="pill" onclick="quickSearch('Chinese')">Chinese 🥡</div>
+        <div class="pill" onclick="quickSearch('South Indian')">South Indian 🥥</div>
+        <div class="pill" onclick="quickSearch('Japanese')">Japanese 🍣</div>
+        <div class="pill" onclick="quickSearch('Thai')">Thai 🍜</div>
+      </div>
+    </div>
+
+    <div class="visual"></div>
+  </section>
+
+  <main class="sections" id="mainSections" aria-live="polite">
+    <section aria-label="Exact Matches">
+      <div class="section-head"><h2>🌟 Exact Matches</h2></div>
+      <div id="exactResults" class="results-grid" aria-relevant="additions"></div>
+    </section>
+
+    <section aria-label="Close Matches">
+      <div class="section-head"><h2>🔥 Close Matches</h2></div>
+      <div id="nearResults" class="results-grid" aria-relevant="additions"></div>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div id="recipeModal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card" role="document">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalTitle">Dish</h3>
+          <div id="recipeMeta" style="color:var(--muted);font-weight:700"></div>
+        </div>
+        <div>
+          <button onclick="closeModal()" aria-label="Close" style="background:transparent;border:none;font-size:20px;cursor:pointer"><i class="fas fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div>
+          <h4 style="margin:0">🛒 Ingredients</h4>
+          <ul id="modalIngredients" style="margin-top:8px"></ul>
+          <button id="watchBtnInline" class="watch-btn" style="display:none" onclick="openYouTubeFromModal()"><i class="fab fa-youtube"></i>&nbsp;&nbsp;Watch Tutorial on YouTube</button>
+        </div>
+        <div>
+          <h4 style="margin:0">👨‍🍳 Preparation Steps</h4>
+          <ol id="modalSteps" style="margin-top:8px"></ol>
+          <p id="modalNotes" style="color:var(--muted);font-weight:700"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Crafted with ❤️ for ACM-VIT • Click a dish to open recipe & tutorial</footer>
+
+  <script>
+    // State
+    let ingredientList = [];
+    let focusedSuggestionIndex = -1;
+    let lastOpenedDishForModal = '';
+    const AUTOPEN_KEY = 'fr_auto_open_youtube';
+
+    // init: load ingredients & set toggle
+    fetch('/ingredients')
+      .then(r => r.json())
+      .then(d => { ingredientList = d.ingredients || []; })
+      .catch(() => ingredientList = []);
+
+    const autoToggle = document.getElementById('autoOpenToggle');
+    // restore toggle from localStorage
+    try {
+      const saved = localStorage.getItem(AUTOPEN_KEY);
+      autoToggle.checked = saved === null ? true : (saved === 'true');
+    } catch(e){ autoToggle.checked = true; }
+    autoToggle.addEventListener('change', () => {
+      try { localStorage.setItem(AUTOPEN_KEY, autoToggle.checked); } catch(e){}
+    });
+
+    // autocomplete
+    function showSuggestions(value){
+      const listEl = document.getElementById('autocomplete-list');
+      listEl.innerHTML = '';
+      if (!value || !value.trim()) { listEl.style.display = 'none'; return; }
+      const parts = value.split(',');
+      const last = parts[parts.length - 1].trim().toLowerCase();
+      if (!last){ listEl.style.display = 'none'; return; }
+      const suggestions = (ingredientList || []).filter(i => i.toLowerCase().startsWith(last)).slice(0,8);
+      if (!suggestions.length){ listEl.style.display = 'none'; return; }
+      suggestions.forEach(s => {
+        const d = document.createElement('div');
+        d.className = 'suggestion';
+        d.innerText = s;
+        d.onclick = () => {
+          parts[parts.length - 1] = s;
+          document.getElementById('ingredientInput').value = parts.join(', ') + ', ';
+          listEl.innerHTML = ''; listEl.style.display = 'none';
+          document.getElementById('ingredientInput').focus();
         };
-        list.appendChild(div);
-    });
-}
+        listEl.appendChild(d);
+      });
+      listEl.style.display = 'block';
+    }
 
-// Search Recipes
-function searchRecipes() {
-    const input = document.getElementById("ingredientInput").value;
-    const ingredients = input.split(",").map(i=>i.trim()).filter(Boolean);
-    fetch("/recommend", {
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({ingredients})
-    })
-    .then(res=>res.json())
-    .then(data=>{
-        displayResults(data.exact,"exactResults");
-        displayNear(data.near,"nearResults");
+    // keyboard nav
+    document.getElementById('ingredientInput').addEventListener('keydown', (e) => {
+      const list = document.getElementById('autocomplete-list');
+      const items = list.children;
+      if (!items.length) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); focusedSuggestionIndex = (focusedSuggestionIndex + 1) % items.length; updateSuggestionFocus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); focusedSuggestionIndex = (focusedSuggestionIndex - 1 + items.length) % items.length; updateSuggestionFocus(); }
+      else if (e.key === 'Enter') {
+        if (focusedSuggestionIndex > -1) { e.preventDefault(); items[focusedSuggestionIndex].click(); focusedSuggestionIndex = -1; }
+        else { searchRecipes(); }
+      }
     });
-}
+    function updateSuggestionFocus(){
+      const list = document.getElementById('autocomplete-list'); const items = list.children;
+      for (let i=0;i<items.length;i++){ items[i].classList.toggle('focused', i===focusedSuggestionIndex); if (i===focusedSuggestionIndex) items[i].scrollIntoView({block:'nearest'}); }
+    }
 
-// Display Exact Matches
-function displayResults(dishes,elementId){
-    const container=document.getElementById(elementId);
-    container.innerHTML="";
-    dishes.forEach(dish=>{
-        const card=document.createElement("div");
-        card.className="card";
-        card.innerHTML=`<p class="card-title">🍽️ ${dish.name} (${dish.cuisine})</p>`;
-        card.onclick=()=>fetchRecipe(dish.name);
-        container.appendChild(card);
-    });
-}
+    // Search
+    function searchRecipes(){
+      const raw = document.getElementById('ingredientInput').value;
+      const ingredients = raw.split(',').map(i => i.trim()).filter(Boolean);
+      if (!ingredients.length) { alert('Please enter at least one ingredient.'); return; }
+      // hide suggestions
+      document.getElementById('autocomplete-list').style.display = 'none';
+      fetch('/recommend', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ ingredients })
+      }).then(r => r.json())
+        .then(data => {
+          displayResults(data.exact, 'exactResults', true);
+          displayResults(data.near, 'nearResults', false);
+          window.scrollTo({top:0, behavior:'smooth'});
+        })
+        .catch(() => alert('Failed to fetch recipes. Make sure backend is running.'));
+    }
 
-// Display Near Matches
-function displayNear(dishes,elementId){
-    const container=document.getElementById(elementId);
-    container.innerHTML="";
-    dishes.forEach(d=>{
-        const card=document.createElement("div");
-        card.className="card";
-        card.innerHTML=`<p class="card-title">🍴 ${d.dish} (${d.cuisine})</p>
-                        <p>Missing: ${d.missing.join(", ")}</p>`;
-        card.onclick=()=>fetchRecipe(d.dish);
-        container.appendChild(card);
-    });
-}
+    // quick cuisine
+    function quickSearch(cuisine){
+      document.getElementById('ingredientInput').value = '';
+      fetch('/recommend?cuisine=' + encodeURIComponent(cuisine))
+        .then(r => r.json())
+        .then(data => {
+          displayResults(data.exact, 'exactResults', true);
+          displayResults(data.near, 'nearResults', false);
+          window.scrollTo({top:0, behavior:'smooth'});
+        })
+        .catch(()=>alert('Failed to fetch cuisine recipes.'));
+    }
 
-// Fetch Recipe
-function fetchRecipe(dish){
-    fetch(`/recipe/${dish}`)
-    .then(res=>res.json())
-    .then(data=>{
-        if(data.error){ alert(data.error); return; }
-        document.getElementById("modalTitle").innerText=`🍛 ${dish}`;
-        const ingList=document.getElementById("modalIngredients");
-        ingList.innerHTML="";
-        data.ingredients.forEach(i=>{
-            const li=document.createElement("li");
-            li.innerText=`🥗 ${i}`;
-            ingList.appendChild(li);
+    // display results
+    function displayResults(dishes, containerId, exact){
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      if (!dishes || dishes.length === 0) {
+        const p = document.createElement('p'); p.style.color = '#666'; p.style.fontWeight='700';
+        p.innerText = exact ? 'No exact matches found.' : 'No close matches found.';
+        container.appendChild(p); return;
+      }
+      if (exact) {
+        dishes.forEach(name => {
+          const pretty = String(name).replace(/\s*\(\d+\)\s*$/, '');
+          const card = createCard({ dish: pretty, cuisine: '', image: '' }, true);
+          container.appendChild(card);
         });
-        const stepList=document.getElementById("modalSteps");
-        stepList.innerHTML="";
-        data.steps.forEach((s,i)=>{
-            const li=document.createElement("li");
-            li.innerText=`${s}`;
-            stepList.appendChild(li);
+      } else {
+        dishes.forEach(obj => {
+          const card = createCard(obj, false);
+          container.appendChild(card);
         });
-        document.getElementById("recipeModal").style.display="flex";
-    });
-}
+      }
+    }
 
-function closeModal(){ document.getElementById("recipeModal").style.display="none"; }
-</script>
+    function createCard(item, isExact){
+      const dish = isExact ? (typeof item === 'string' ? item : item.dish) : item.dish;
+      const cuisine = item.cuisine || '';
+      
+      const card = document.createElement('div'); card.className='card'; card.tabIndex=0;
+      card.setAttribute('aria-label', `Open ${dish} recipe and tutorial`);
 
+      // markup
+      
+      const titleRow = document.createElement('div'); titleRow.className='card-title';
+      const h3 = document.createElement('h3'); h3.innerText = dish;
+      const badge = document.createElement('div'); badge.className='cuisine-badge'; badge.innerText = cuisine || '—';
+      titleRow.appendChild(h3); titleRow.appendChild(badge);
+
+      const missing = document.createElement('div'); missing.className='missing';
+      if (!isExact && Array.isArray(item.missing)) missing.innerHTML = `Missing: <strong>${item.missing.join(', ')}</strong>`;
+      else missing.innerText = 'Exact match ✓';
+
+      card.appendChild(titleRow); card.appendChild(missing);
+
+      card.addEventListener('click', () => {
+        fetchRecipe(dish);
+        // open youtube if allowed
+        try {
+          if (localStorage.getItem(AUTOPEN_KEY) === null ? true : (localStorage.getItem(AUTOPEN_KEY) === 'true')) {
+            openYouTubeSearch(dish);
+          }
+        } catch(e){
+          // fallback: use checkbox
+          if (document.getElementById('autoOpenToggle').checked) openYouTubeSearch(dish);
+        }
+      });
+
+      card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); } });
+
+      return card;
+    }
+
+    function openYouTubeSearch(dish){
+      const q = encodeURIComponent(String(dish).replace(/\s*\(\d+\)\s*$/, '') + ' recipe');
+      const url = `https://www.youtube.com/results?search_query=${q}`;
+      window.open(url, '_blank', 'noopener');
+    }
+
+    // recipe modal & fetch
+    function fetchRecipe(dish){
+      lastOpenedDishForModal = dish;
+      fetch('/recipe/' + encodeURIComponent(dish))
+        .then(r => r.json())
+        .then(data => {
+          if (data.error) { alert(data.error); return; }
+          showModalForDish(dish, data);
+        })
+        .catch(() => alert('Failed to load recipe details.'));
+    }
+
+    function showModalForDish(dish, data){
+      document.getElementById('modalTitle').innerText = String(dish).replace(/\s*\(\d+\)\s*$/, '');
+      const ingList = document.getElementById('modalIngredients'); ingList.innerHTML = '';
+      (data.ingredients || []).forEach(i => { const li = document.createElement('li'); li.innerText = i; ingList.appendChild(li); });
+      const stepList = document.getElementById('modalSteps'); stepList.innerHTML = '';
+      (data.steps || []).forEach(s => { const li = document.createElement('li'); li.innerText = s; stepList.appendChild(li); });
+
+      const meta = document.getElementById('recipeMeta'); meta.innerHTML = '';
+      if (data.cooking_time) meta.innerHTML += `${data.cooking_time} • `;
+      if (data.servings) meta.innerHTML += `${data.servings} serving(s) • `;
+      if (data.cuisine) meta.innerHTML += `${data.cuisine} • `;
+      if (data.rating) meta.innerHTML += `Rating: ${data.rating}`;
+
+      document.getElementById('modalNotes').innerText = data.notes || '';
+
+      // show watch button
+      const watchBtn = document.getElementById('watchBtnInline'); watchBtn.style.display = 'inline-flex';
+
+      // open modal
+      const modal = document.getElementById('recipeModal'); modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
+    }
+
+    function openYouTubeFromModal(){ if (lastOpenedDishForModal) openYouTubeSearch(lastOpenedDishForModal); }
+    function closeModal(){ const modal = document.getElementById('recipeModal'); modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); lastOpenedDishForModal=''; }
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+    document.getElementById('recipeModal').addEventListener('click', (ev) => { if (ev.target === document.getElementById('recipeModal')) closeModal(); });
+
+    // Optionally populate a default cuisine on load
+    // quickSearch('Indian');
+  </script>
 </body>
 </html>
